@@ -21,7 +21,7 @@ A 1px resting seam and a short segment that follows your cursor — column divid
 
 ![Resting and approach states (illustration)](docs/preview.svg)
 
-*Illustration: at rest each handle shows only a 1px seam with faded ends; on approach a short segment (highlighted) fades in at the pointer's height and follows it.*
+*Animated illustration: at rest each handle shows only a 1px seam with faded ends; on approach a short segment (highlighted) fades in at the pointer's height and follows it — then drags the seam to resize the column.*
 
 ## Behavior
 

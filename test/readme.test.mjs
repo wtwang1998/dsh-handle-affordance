@@ -34,8 +34,10 @@ test('both READMEs carry the npm version badge for the scoped package', () => {
   }
 });
 
-test('both READMEs embed the preview illustration and no local screenshots', () => {
+test('both READMEs embed the animated preview illustration and no local screenshots', () => {
   assert.ok(existsSync(join(root, 'docs/preview.svg')), 'docs/preview.svg exists in repo');
+  const svg = readFileSync(join(root, 'docs/preview.svg'), 'utf8');
+  assert.ok(svg.includes('<animate'), 'preview.svg is animated (SMIL)');
   for (const [name, doc] of both) {
     assert.ok(doc.includes('docs/preview.svg'), `${name} references docs/preview.svg`);
     assert.ok(!doc.includes('screenshots/'), `${name} must not embed local screenshots`);
