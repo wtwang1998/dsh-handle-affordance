@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Always-visible resize handles",
+    "description": "At rest, the conversation-width and left/right column handles show only a 1px faint seam with faded ends, so the boundary stays noticeable without visual noise when selecting text. As the pointer approaches a conversation handle, a short segment appears and follows the pointer; hovering or dragging shows the same following segment, and outer column lines deepen on approach, hover, or drag. Host theme tokens only; drag behavior is unchanged; the trajectory panel handle is not covered. Disable to restore host defaults (conversation handles hover/drag-only, column handles invisible).",
+    "detail": "docs/DETAIL.md"
+  }
+}

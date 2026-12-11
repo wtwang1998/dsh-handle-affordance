@@ -1,0 +1,3 @@
+- insert:
+    - id: always-visible-resize-handles
+      name: '@wtwang1998/dsh-handle-affordance'

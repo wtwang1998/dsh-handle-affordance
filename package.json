@@ -1,0 +1,30 @@
+{
+  "name": "@wtwang1998/dsh-handle-affordance",
+  "version": "1.0.0",
+  "description": "Always-visible, pointer-following resize handles for DeepSeek Harness — a 1px resting seam and a short segment that follows your cursor, so column dividers are discoverable without visual noise.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wtwang1998/dsh-handle-affordance.git"
+  },
+  "keywords": ["deepseek-harness", "dsh-plugin", "resize-handles", "ui"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}
