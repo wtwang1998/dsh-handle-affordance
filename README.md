@@ -83,10 +83,11 @@ proximity or host dragging. See the design comments in
 
 ## Compatibility
 
-Tested with DeepSeek Harness 0.2.2-rc.5. The plugin depends only on the
-host's `data-width-handle` and `data-side` attributes; if a future host
-renames them, the plugin degrades silently to host defaults (no breakage)
-— please file an issue in that case.
+Runtime-verified on DeepSeek Harness 0.2.2-rc.1 and 0.2.2-rc.5. The host
+surfaces this plugin uses (`data-width-handle`, `data-side`,
+`shell.overlay`, border tokens) were also checked present and unchanged in
+0.2.2-rc.2–rc.4. If a future host renames those attributes, the plugin
+degrades silently to host defaults (no breakage) — please file an issue.
 
 ## Development
 

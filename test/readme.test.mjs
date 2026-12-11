@@ -56,9 +56,10 @@ test('language switch: current language bold, other linked, both directions', ()
   assert.ok(linked(zh, 'README.md', 'English'));
 });
 
-test('both READMEs state the verified host version and hard-refresh step', () => {
+test('both READMEs state the verified host versions and hard-refresh step', () => {
   for (const [name, doc] of both) {
     assert.ok(doc.includes('0.2.2-rc.5'), `${name} missing verified host version`);
+    assert.ok(doc.includes('0.2.2-rc.1'), `${name} missing oldest verified host version`);
     assert.ok(doc.includes('Ctrl+Shift+R'), `${name} missing hard-refresh instruction`);
   }
 });

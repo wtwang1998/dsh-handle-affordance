@@ -66,7 +66,7 @@ git clone https://github.com/wtwang1998/dsh-handle-affordance.git
 
 ## 兼容性
 
-经验证版本：DeepSeek Harness 0.2.2-rc.5。插件只依赖宿主的 `data-width-handle` 与 `data-side` 属性；若未来宿主改名这两个属性，插件会静默失效退回宿主默认（不破坏界面），届时请提 issue。
+运行时实测版本：DeepSeek Harness 0.2.2-rc.1 与 0.2.2-rc.5。插件依赖的宿主表面（`data-width-handle`、`data-side`、`shell.overlay`、边框 token）经静态对照确认在 0.2.2-rc.2 至 rc.4 同样存在且一致。若未来宿主改名这些属性，插件会静默失效退回宿主默认（不破坏界面），届时请提 issue。
 
 ## 开发与测试
 
