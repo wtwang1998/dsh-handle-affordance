@@ -1,0 +1,78 @@
+// Docs contract: both READMEs must stay aligned with repository reality
+// (install commands, badges, screenshots, language links, test files).
+// Expected literals below are the agreed specs from the README rewrite
+// (community skeleton), not derived from the current README text.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = join(import.meta.dirname, '..');
+const en = readFileSync(join(root, 'README.md'), 'utf8');
+const zh = readFileSync(join(root, 'README.zh-CN.md'), 'utf8');
+const both = [
+  ['README.md', en],
+  ['README.zh-CN.md', zh],
+];
+
+const PKG = '@wtwang1998/dsh-handle-affordance';
+const CLI_INSTALL = `dsh plugin --profile web add ${PKG}`;
+const TEST_FILES = ['contract.test.mjs', 'proximity-dom.test.mjs', 'proximity.test.mjs', 'readme.test.mjs'];
+
+test('both READMEs give the CLI install command with the full package name', () => {
+  for (const [name, doc] of both) {
+    assert.ok(doc.includes(CLI_INSTALL), `${name} missing CLI install command`);
+  }
+});
+
+test('both READMEs carry the npm version badge for the scoped package', () => {
+  for (const [name, doc] of both) {
+    assert.ok(
+      doc.includes('img.shields.io/npm/v/@wtwang1998%2Fdsh-handle-affordance.svg'),
+      `${name} missing npm version badge`,
+    );
+  }
+});
+
+test('both READMEs embed the preview illustration and no local screenshots', () => {
+  assert.ok(existsSync(join(root, 'docs/preview.svg')), 'docs/preview.svg exists in repo');
+  for (const [name, doc] of both) {
+    assert.ok(doc.includes('docs/preview.svg'), `${name} references docs/preview.svg`);
+    assert.ok(!doc.includes('screenshots/'), `${name} must not embed local screenshots`);
+  }
+});
+
+test('language switch: current language bold, other linked, both directions', () => {
+  // Markdown or equivalent HTML inside the centered hero both count:
+  // GitHub does not parse Markdown links inside raw HTML blocks.
+  const bold = (doc, text) => doc.includes(`**${text}**`) || doc.includes(`<strong>${text}</strong>`);
+  const linked = (doc, href, text) =>
+    doc.includes(`[${text}](${href})`) || doc.includes(`href="${href}"`);
+  assert.ok(bold(en, 'English'));
+  assert.ok(linked(en, 'README.zh-CN.md', '简体中文'));
+  assert.ok(bold(zh, '简体中文'));
+  assert.ok(linked(zh, 'README.md', 'English'));
+});
+
+test('both READMEs state the verified host version and hard-refresh step', () => {
+  for (const [name, doc] of both) {
+    assert.ok(doc.includes('0.2.2-rc.5'), `${name} missing verified host version`);
+    assert.ok(doc.includes('Ctrl+Shift+R'), `${name} missing hard-refresh instruction`);
+  }
+});
+
+test('documented test files match the actual test directory', () => {
+  const actual = readdirSync(join(root, 'test')).filter((f) => f.endsWith('.test.mjs')).sort();
+  assert.deepEqual(actual, [...TEST_FILES].sort());
+  for (const [name, doc] of both) {
+    for (const f of TEST_FILES) {
+      assert.ok(doc.includes(f), `${name} missing test file ${f}`);
+    }
+  }
+});
+
+test('both READMEs link the MIT LICENSE file', () => {
+  for (const [name, doc] of both) {
+    assert.ok(doc.includes('](LICENSE)'), `${name} missing LICENSE link`);
+  }
+});

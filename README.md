@@ -1,46 +1,71 @@
+<div align="center">
+
+<p><img src="icon.svg" width="72" alt="dsh-handle-affordance icon"></p>
+
 # dsh-handle-affordance
 
-[![CI](https://github.com/wtwang1998/dsh-handle-affordance/actions/workflows/test.yml/badge.svg)](https://github.com/wtwang1998/dsh-handle-affordance/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<p><strong>Always-visible, pointer-following resize handles for DeepSeek Harness</strong><br>
+A 1px resting seam and a short segment that follows your cursor — column dividers discoverable, without visual noise.</p>
 
-Always-visible, pointer-following resize handles for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — a 1px resting seam and a short segment that follows your cursor, so column dividers are discoverable without visual noise.
+<p>
+  <a href="https://github.com/wtwang1998/dsh-handle-affordance/actions/workflows/test.yml"><img src="https://github.com/wtwang1998/dsh-handle-affordance/actions/workflows/test.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="https://www.npmjs.com/package/@wtwang1998/dsh-handle-affordance"><img src="https://img.shields.io/npm/v/@wtwang1998%2Fdsh-handle-affordance.svg" alt="npm version"></a>
+</p>
 
-[中文说明](README.zh-CN.md)
+<p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-## Why
+</div>
 
-DSH's column and conversation-width drag handles are invisible at rest: the
-conversation-width glow only appears on hover/drag, and the outer column
-handles draw nothing at all. When you start a text selection near a column
-edge, you can accidentally grab the invisible strip and resize a pane you
-only meant to read.
+## Preview
 
-This plugin makes those boundaries perceivable, quietly:
+![Resting and approach states (illustration)](docs/preview.svg)
 
-- **At rest** — a single 1px seam (`--dsw-alias-border-l2`) with 64px faded
-  ends on both the conversation-width handles and the outer column handles.
-  It reads as a normal divider, not a bar.
-- **On approach** — within 48px of a conversation handle, a short segment
-  (the host's own glow geometry, `border-l4` core) fades in and follows
-  your pointer's Y. Outer column lines deepen to `border-l4`.
-- **While dragging** — the segment follows the pointer exactly like the
-  host's native drag glow; outer lines stay deepened.
+*Illustration: at rest each handle shows only a 1px seam with faded ends; on approach a short segment (highlighted) fades in at the pointer's height and follows it.*
+
+## Behavior
+
+| State | Host default | With this plugin |
+| --- | --- | --- |
+| At rest | Conversation glow invisible; outer column handles draw nothing at all | A single 1px seam (`border-l2`) with 64px faded ends on both handle types |
+| Pointer approaches (≤48px) | Nothing until hover or drag | A short segment fades in at the pointer's Y and follows it; outer column lines deepen to `border-l4` |
+| Dragging | Following glow (conversation only) | Same host follow glow; outer column lines stay deepened |
 
 Nothing about drag behavior changes: widths, clamping, and persistence are
 all the host's. The trajectory details panel's resize handle is not covered.
-Disable the plugin to restore host defaults.
 
 ## Install
 
-In DSH, open **Plugins** and add `@wtwang1998/dsh-handle-affordance`, or
-install from a local checkout:
+**Plugins page (Web or Desktop):** open **Plugins → Add plugin**, search
+`@wtwang1998/dsh-handle-affordance`, and click **Install**.
+
+**CLI:**
+
+```sh
+dsh plugin --profile web add @wtwang1998/dsh-handle-affordance
+```
+
+**From a local checkout:**
 
 ```bash
 git clone https://github.com/wtwang1998/dsh-handle-affordance.git
 ```
 
-then point Plugins → **Add plugin** at that directory. After installing,
-refresh the DSH window once so the new client module generation loads.
+then point Plugins → **Add plugin** at that directory.
+
+After installing, hard-refresh the browser (`Ctrl+Shift+R`) in Web, or
+restart the Desktop app, so the new client module generation loads.
+Disable the plugin on the Plugins page at any time to restore host defaults.
+
+## Verify it works (60 seconds)
+
+1. Open any conversation.
+2. Move the pointer slowly toward the left or right edge of the text
+   column — a short segment fades in at the pointer's height.
+3. Move the pointer up and down along the edge — the segment follows.
+4. Move away — the segment fades out, leaving only the faint seam. Doing
+   the same after switching sessions also works (handles mounted late are
+   recollected automatically).
 
 ## How it works
 
@@ -50,15 +75,24 @@ element into `shell.overlay`. Attribute selectors (`[data-width-handle]`,
 depending on hashed CSS-module class names. A passive, rAF-throttled
 `pointermove` effect publishes `--avr-near` (24px full → 48px zero) and the
 host's own `--dsh-width-handle-pointer-y`; a `MutationObserver` dirty flag
-recollects handles that mount late (conversation phase changes, navigation).
-Pure-CSS `:hover` deliberately does not reveal the segment — its Y would be
-stale. See the design comments in [`client.js`](client.js).
+recollects handles that mount late (conversation phase changes,
+navigation). Pure-CSS `:hover` deliberately does not reveal the segment —
+its Y would be stale; the segment only appears with a fresh Y from JS
+proximity or host dragging. See the design comments in
+[`client.js`](client.js).
+
+## Compatibility
+
+Tested with DeepSeek Harness 0.2.2-rc.5. The plugin depends only on the
+host's `data-width-handle` and `data-side` attributes; if a future host
+renames them, the plugin degrades silently to host defaults (no breakage)
+— please file an issue in that case.
 
 ## Development
 
 ```bash
 node --check client.js
-node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs
+node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs test/readme.test.mjs
 ```
 
 - `test/proximity.test.mjs` — the proximity maths (pure functions).
@@ -67,6 +101,8 @@ node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.te
 - `test/proximity-dom.test.mjs` — fake-DOM integration: the segment Y
   follows the pointer, including handles that mount after the outer-only
   initial cache.
+- `test/readme.test.mjs` — this documentation stays aligned with the
+  repository (install commands, badges, screenshots, test files).
 
 ## License
 
