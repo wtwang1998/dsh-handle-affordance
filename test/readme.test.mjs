@@ -17,7 +17,7 @@ const both = [
 
 const PKG = '@wtwang1998/dsh-handle-affordance';
 const CLI_INSTALL = `dsh plugin --profile web add ${PKG}`;
-const TEST_FILES = ['contract.test.mjs', 'proximity-dom.test.mjs', 'proximity.test.mjs', 'readme.test.mjs'];
+const TEST_FILES = ['contract.test.mjs', 'manifest.test.mjs', 'proximity-dom.test.mjs', 'proximity.test.mjs', 'readme.test.mjs'];
 
 test('both READMEs give the CLI install command with the full package name', () => {
   for (const [name, doc] of both) {

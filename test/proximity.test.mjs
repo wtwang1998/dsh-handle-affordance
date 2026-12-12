@@ -53,3 +53,13 @@ test('pointerOffsetY: mirrors host formula clientY - rectTop (unclamped)', () =>
   assert.equal(pointerOffsetY(150, 100), 50);
   assert.equal(pointerOffsetY(80, 100), -20);
 });
+
+// Seam S1 (confirmed in grilling): module registration. The host loader
+// receives this package id and the factory; a drift here silently breaks
+// installation while every pure-function test stays green.
+test('module registration: loader receives the package id and a factory', () => {
+  const spec = globalThis.window.__ModuleLoader__._spec;
+  assert.equal(spec.id, '@wtwang1998/dsh-handle-affordance');
+  assert.equal(typeof spec.factory, 'function');
+  assert.equal(spec.factory, factory);
+});

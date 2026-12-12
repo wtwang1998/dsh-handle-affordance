@@ -72,11 +72,12 @@ git clone https://github.com/wtwang1998/dsh-handle-affordance.git
 
 ```bash
 node --check client.js
-node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs test/readme.test.mjs
+node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs test/readme.test.mjs test/manifest.test.mjs
 ```
 
 - `test/proximity.test.mjs`——接近判断纯函数测试。
 - `test/contract.test.mjs`——CSS/JS 契约（1px `l2` 细线、两端渐隐、无常驻抓柄、无纯 hover 点亮）。
+- `test/manifest.test.mjs`——包清单契约（作用域包名、bundle patch、exports/files 覆盖、locale detail 路径、repository）。
 - `test/proximity-dom.test.mjs`——假 DOM 集成测试：短段 Y 跟随指针，包括手柄迟到挂载（初始仅外层手柄）的时序场景。
 - `test/readme.test.mjs`——文档契约：双份 README 与仓库现实保持一致（安装命令、徽章、截图、测试文件清单）。
 
