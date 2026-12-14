@@ -15,4 +15,4 @@ jobs:
       - name: Syntax check
         run: node --check client.js
       - name: Unit and contract tests
-        run: node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs
+        run: node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs test/manifest.test.mjs

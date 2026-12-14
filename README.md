@@ -100,7 +100,8 @@ node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.te
 - `test/contract.test.mjs` — the CSS/JS contract (1px `l2` seam, faded
   ends, no resting gripper, no pure-hover reveal).
 - `test/manifest.test.mjs` — the package manifest contract (scoped name,
-  bundle patch, exports/files coverage, locale detail paths, repository).
+  bundle patch, exports/files coverage, locale detail paths, repository,
+  declared `engines.dsh` host requirement).
 - `test/proximity-dom.test.mjs` — fake-DOM integration: the segment Y
   follows the pointer, including handles that mount after the outer-only
   initial cache.

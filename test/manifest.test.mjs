@@ -1,8 +1,9 @@
 // Seam S4 (confirmed in grilling): package manifest contract. Expected
 // literals are the published package spec (scoped npm name, GitHub repo,
-// bundle patch shape), cross-checked across package.json, the bundle
-// patch, the client module id, exports/files and locale detail paths.
-// This is the seam the awesome-list installability check reads.
+// bundle patch shape, declared engines.dsh host requirement), cross-checked
+// across package.json, the bundle patch, the client module id,
+// exports/files and locale detail paths. This is the seam the
+// awesome-list installability check reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -53,4 +54,12 @@ test('locale detail paths resolve inside the repo', () => {
     assert.ok(meta.detail.startsWith('docs/'), `${loc} detail under docs/`);
     assert.ok(existsSync(join(root, meta.detail)), `${loc} detail exists: ${meta.detail}`);
   }
+});
+
+test('declares host requirement engines.dsh as >=0.2.2-rc.1', () => {
+  // Literal from grilling Q2: earliest runtime-verified host is 0.2.2-rc.1.
+  // Guards against dropping or altering the declaration, which would
+  // return dsh-market to "undeclared".
+  assert.equal(typeof pkg.engines?.dsh, 'string');
+  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.1');
 });

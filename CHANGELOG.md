@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-14
+
+- Declare the host requirement (`engines.dsh`: `DSH >=0.2.2-rc.1`) so
+  dsh-market shows compatibility instead of "undeclared". No code changes.
+
 ## 1.0.0 — 2026-12-11
 
 Initial public release.
