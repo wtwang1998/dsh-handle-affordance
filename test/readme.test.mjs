@@ -96,3 +96,32 @@ test('troubleshooting guide keeps the anchors that make it useful', () => {
     assert.ok(guide.includes(anchor), `guide mentions ${anchor}`);
   }
 });
+
+// The publish workflow copies a version section into the GitHub Release, and
+// GitHub renders a single newline there as <br>. A hand-wrapped paragraph
+// therefore shows up as one line per source line, leaving a ragged column of
+// white space on the right. Author one line per paragraph and per bullet.
+test('changelog: every version section carries no hard wraps', () => {
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const blockStart = /^(#{1,6}\s|[-*+]\s|\d+\.\s|```|\|)/;
+  const sections = changelog.split(/^(?=## )/m).filter((part) => part.startsWith('## '));
+  assert.ok(sections.some((part) => part.startsWith(`## ${version} `)), `CHANGELOG.md has a section for ${version}`);
+  for (const section of sections) {
+    const title = section.split('\n', 1)[0].trim();
+    const lines = section.split('\n');
+    lines.forEach((line, index) => {
+      assert.ok(
+        !/^\s{2,}\S/.test(line),
+        `${title}: line ${index + 1} is an indented continuation; join it into the bullet above: ${line.trim().slice(0, 60)}`,
+      );
+    });
+    for (let i = 0; i < lines.length - 1; i += 1) {
+      const current = lines[i];
+      const next = lines[i + 1];
+      if (current.trim() === '' || next.trim() === '') continue;
+      if (blockStart.test(current) || blockStart.test(next)) continue;
+      assert.fail(`${title}: lines ${i + 1}-${i + 2} wrap one paragraph; join them: ${current.trim().slice(0, 60)}`);
+    }
+  }
+});

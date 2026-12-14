@@ -36,6 +36,9 @@ jobs:
             /^## / {in_sec=0}
             in_sec {print}
           ' CHANGELOG.md > release-notes.md
+          # Drop the blank line that follows the version heading so the release
+          # body starts with content, not whitespace.
+          sed -i '/./,$!d' release-notes.md
           if ! grep -q '[^[:space:]]' release-notes.md; then
             echo "::error::CHANGELOG.md has no section for version $version"
             exit 1
