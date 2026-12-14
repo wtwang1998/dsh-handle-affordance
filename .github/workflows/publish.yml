@@ -64,14 +64,16 @@ jobs:
           npm publish --provenance --access public
       - name: Verify npm latest points at this version
         run: |
-          for attempt in 1 2 3 4 5 6; do
+          # npm reports "being processed and may take a few minutes": 1.0.2 took
+          # ~4 min to appear at dist-tags.latest, so poll for up to 7.5 min.
+          for attempt in $(seq 1 30); do
             latest="$(npm view @wtwang1998/dsh-handle-affordance dist-tags.latest)"
             if [ "$latest" = "$VERSION" ]; then
               echo "npm latest is $VERSION"
               exit 0
             fi
             echo "npm latest is still $latest (attempt $attempt); waiting"
-            sleep 10
+            sleep 15
           done
           echo "::error::npm latest did not move to $VERSION"
           exit 1
