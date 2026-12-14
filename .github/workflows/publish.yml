@@ -1,0 +1,86 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Exact patch; setup-node verifies the official sha256 from
+          # SHASUMS256 on download. Node 24.24.0 bundles npm 11.21.3
+          # (>= 11.5.1), which Trusted Publishing requires. No long-lived
+          # npm token is wired in: npm publish exchanges the OIDC token.
+          node-version: '24.24.0'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Preflight - tag matches package.json and CHANGELOG section exists
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          pkg_version="$(node -p "require('./package.json').version")"
+          if [ "$version" != "$pkg_version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $pkg_version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          awk -v ver="$version" '
+            index($0, "## " ver " ") == 1 {in_sec=1; next}
+            /^## / {in_sec=0}
+            in_sec {print}
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for version $version"
+            exit 1
+          fi
+          cat release-notes.md
+      - name: Test
+        run: |
+          node --check client.js
+          node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs test/readme.test.mjs test/manifest.test.mjs
+      - name: Check whether this version is already on npm
+        id: npmcheck
+        run: |
+          if npm view "@wtwang1998/dsh-handle-affordance@$VERSION" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "version $VERSION already on npm; skipping publish"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish to npm (Trusted Publishing)
+        if: steps.npmcheck.outputs.exists != 'true'
+        env:
+          NODE_AUTH_TOKEN: ''
+        run: |
+          node --version
+          npm --version
+          npm publish --provenance --access public
+      - name: Verify npm latest points at this version
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            latest="$(npm view @wtwang1998/dsh-handle-affordance dist-tags.latest)"
+            if [ "$latest" = "$VERSION" ]; then
+              echo "npm latest is $VERSION"
+              exit 0
+            fi
+            echo "npm latest is still $latest (attempt $attempt); waiting"
+            sleep 10
+          done
+          echo "::error::npm latest did not move to $VERSION"
+          exit 1
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          fi

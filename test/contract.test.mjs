@@ -72,3 +72,26 @@ test('JS proximity wiring: pointermove drives --avr-near, pointer-y and data-nea
   assert.ok(src.includes("toggleAttribute('data-near'"));
   assert.ok(src.includes('MutationObserver'), 'late-mounted handles recollect via observer');
 });
+
+test('publish workflow: stable-tag OIDC publish, guarded and test-first', () => {
+  const wf = readFileSync(
+    join(import.meta.dirname, '..', '.github', 'workflows', 'publish.yml'),
+    'utf8',
+  );
+  assert.match(wf, /tags:\s*\n\s*-\s*'v\[0-9\]\+\.\[0-9\]\+\.\[0-9\]\+'/);
+  assert.match(wf, /id-token:\s*write/);
+  assert.match(wf, /contents:\s*write/);
+  assert.match(wf, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
+  assert.match(wf, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
+  assert.match(wf, /node-version:\s*'24\.24\.0'/);
+  assert.ok(!wf.includes('secrets.NPM_TOKEN'), 'no long-lived npm token may be wired in');
+  assert.ok(
+    wf.includes('package.json') && wf.includes('GITHUB_REF_NAME'),
+    'tag/version guard present',
+  );
+  assert.ok(wf.includes('CHANGELOG.md'), 'changelog preflight present');
+  const testIdx = wf.indexOf('node --test');
+  const pubIdx = wf.indexOf('npm publish --provenance --access public');
+  assert.ok(testIdx > 0 && pubIdx > testIdx, 'tests run before publish');
+  assert.ok(wf.includes('gh release create'), 'github release step present');
+});
