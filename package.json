@@ -1,6 +1,6 @@
 {
   "name": "@wtwang1998/dsh-handle-affordance",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Always-visible, pointer-following resize handles for DeepSeek Harness — a 1px resting seam and a short segment that follows your cursor, so column dividers are discoverable without visual noise.",
   "license": "MIT",
   "engines": {

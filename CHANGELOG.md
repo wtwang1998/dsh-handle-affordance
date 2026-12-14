@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.2 — 2026-12-14
+
+- Load the client module inside an IIFE so it declares no top-level
+  bindings. The Host serves a batch of plugins as one classic script, and
+  classic scripts share the page's global lexical environment: when a batch
+  was interrupted before this plugin's chunk ran, the loader's one-resource
+  fallback re-executed this file and aborted with `SyntaxError: Identifier
+  'NEAR_INNER_PX' has already been declared` before
+  `__ModuleLoader__.load`, so the plugin could never register and the page
+  banner survived every retry. No visual change.
+- Regression test: re-executing `client.js` as a classic script must not
+  throw.
+
 ## 1.0.1 — 2026-12-14
 
 - Declare the host requirement (`engines.dsh`: `DSH >=0.2.2-rc.1`) so

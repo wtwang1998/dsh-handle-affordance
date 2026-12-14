@@ -1,4 +1,16 @@
 // Pure proximity maths (no DOM), unit-tested in test/proximity.test.mjs.
+//
+// Everything below lives inside one IIFE on purpose. The host concatenates a
+// batch of client plugins into a SINGLE classic script, and classic scripts
+// share the page's global lexical environment. A top-level `const`/`let` here
+// therefore (a) collides with any other plugin reusing the name and (b)
+// survives an interrupted batch, so the loader's one-resource fallback would
+// re-execute this file and die with
+//   SyntaxError: Identifier 'NEAR_INNER_PX' has already been declared
+// before `__ModuleLoader__.load` runs, leaving the plugin unregistered with no
+// way to recover — every retry replays the same parse error.
+// Keep this wrapper: nothing in this file may declare a top-level binding.
+(function () {
 const NEAR_INNER_PX = 24;
 const NEAR_OUTER_PX = 48;
 
@@ -178,3 +190,4 @@ try {
 } catch {
   // ignore: proximity helpers unavailable, plugin still styles handles
 }
+})();

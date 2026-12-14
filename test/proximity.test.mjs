@@ -63,3 +63,21 @@ test('module registration: loader receives the package id and a factory', () => 
   assert.equal(typeof spec.factory, 'function');
   assert.equal(spec.factory, factory);
 });
+
+// Regression (1.0.2): the host concatenates a batch of plugins into ONE classic
+// script, and when that batch is interrupted before this plugin's chunk runs,
+// the loader falls back to re-executing this file on its own. Classic scripts
+// share the page's global lexical environment, so a top-level `const` made that
+// replay die with "Identifier ... has already been declared" BEFORE
+// `__ModuleLoader__.load`, and the plugin stayed unregistered on every retry.
+// Executing the file twice as a classic script pins the invariant.
+test('classic-script replay: re-executing this file must not throw', async () => {
+  const { readFileSync } = await import('node:fs');
+  const vm = await import('node:vm');
+  const src = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
+  vm.runInThisContext(src, { filename: 'batch-run-1.js' });
+  assert.doesNotThrow(
+    () => vm.runInThisContext(src, { filename: 'fallback-replay-2.js' }),
+    'a one-resource replay must parse cleanly: nothing may be declared at top level',
+  );
+});
