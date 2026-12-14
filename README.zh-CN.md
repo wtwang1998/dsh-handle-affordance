@@ -64,6 +64,12 @@ git clone https://github.com/wtwang1998/dsh-handle-affordance.git
 
 装饰型 bundle：客户端只往 `shell.overlay` 槽渲染一个 `<style>` 元素。用属性选择器（`[data-width-handle]`、`[data-side='sidebar'|'rightbar']`）命中宿主手柄，不依赖哈希过的 CSS Module 类名。passive + rAF 节流的 `pointermove` 效果发布 `--avr-near`（24px 内全亮 → 48px 处为零）与宿主同名的 `--dsh-width-handle-pointer-y`；`MutationObserver` 脏标记负责找回迟到挂载的手柄（对话阶段切换、页面导航后新出现的手柄）。纯 CSS `:hover` 故意不点亮短段——它的 Y 会是旧值；短段只由 JS 接近（新鲜 Y）或宿主拖拽点亮。细节见 [`client.js`](client.js) 的设计注释。
 
+## 排查与故障处理
+
+插件加载失败、或页面出现同步横幅时，见
+[docs/TROUBLESHOOTING.zh.md](docs/TROUBLESHOOTING.zh.md)。它把「磁盘上的文件有问题」
+和「宿主执行方式有问题」区分开——这两者在横幅里长得一模一样，但处理方式完全不同。
+
 ## 兼容性
 
 运行时实测版本：DeepSeek Harness 0.2.2-rc.1 与 0.2.2-rc.5。插件依赖的宿主表面（`data-width-handle`、`data-side`、`shell.overlay`、边框 token）经静态对照确认在 0.2.2-rc.2 至 rc.4 同样存在且一致。若未来宿主改名这些属性，插件会静默失效退回宿主默认（不破坏界面），届时请提 issue。

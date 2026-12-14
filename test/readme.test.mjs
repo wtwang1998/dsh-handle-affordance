@@ -79,3 +79,20 @@ test('both READMEs link the MIT LICENSE file', () => {
     assert.ok(doc.includes('](LICENSE)'), `${name} missing LICENSE link`);
   }
 });
+
+// Troubleshooting guide: it ships inside the package (files includes "docs"),
+// so a guide nobody links is a guide nobody reads. Each language links its own
+// file, and the incident anchors keep the file from being emptied into a stub.
+test('troubleshooting guide exists in both languages and each README links its own', () => {
+  assert.ok(existsSync(join(root, 'docs/TROUBLESHOOTING.md')), 'docs/TROUBLESHOOTING.md exists');
+  assert.ok(existsSync(join(root, 'docs/TROUBLESHOOTING.zh.md')), 'docs/TROUBLESHOOTING.zh.md exists');
+  assert.ok(en.includes('docs/TROUBLESHOOTING.md'), 'README.md links the English guide');
+  assert.ok(zh.includes('docs/TROUBLESHOOTING.zh.md'), 'README.zh-CN.md links the Chinese guide');
+});
+
+test('troubleshooting guide keeps the anchors that make it useful', () => {
+  const guide = readFileSync(join(root, 'docs/TROUBLESHOOTING.zh.md'), 'utf8');
+  for (const anchor of ['loaded without registering', 'rev', 'Identifier']) {
+    assert.ok(guide.includes(anchor), `guide mentions ${anchor}`);
+  }
+});

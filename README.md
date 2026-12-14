@@ -81,6 +81,13 @@ its Y would be stale; the segment only appears with a fresh Y from JS
 proximity or host dragging. See the design comments in
 [`client.js`](client.js).
 
+## Troubleshooting
+
+If the plugin stops loading, or the page shows a client-sync banner, see
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). It separates "the file on
+disk is wrong" from "the host executed it wrong" — two cases that look
+identical in the banner and have completely different fixes.
+
 ## Compatibility
 
 Runtime-verified on DeepSeek Harness 0.2.2-rc.1 and 0.2.2-rc.5. The host
