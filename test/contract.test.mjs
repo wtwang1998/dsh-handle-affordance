@@ -121,6 +121,21 @@ test('publish workflow: an already-published version must match this commit', ()
   assert.ok(checkIdx < releaseIdx, 'the source check runs before the release step');
 });
 
+// Every released version should end with a comparison link, the way the rest of
+// the ecosystem does it. It is derived, never hand-written: the workflow reads
+// the previous tag, so the link cannot go stale or point at the wrong range.
+test('publish workflow: release notes end with a generated compare link', () => {
+  const wf = readFileSync(
+    join(import.meta.dirname, '..', '.github', 'workflows', 'publish.yml'),
+    'utf8',
+  );
+  assert.ok(wf.includes('compare/'), 'a compare link is generated');
+  assert.ok(wf.includes('fetch-depth: 0'), 'the checkout must fetch tags for the previous release');
+  const changelogIdx = wf.indexOf('CHANGELOG.md');
+  const compareIdx = wf.indexOf('compare/');
+  assert.ok(compareIdx > changelogIdx, 'the compare link is appended after the changelog section is extracted');
+});
+
 // The verifier is a pure decision over published provenance, so its behaviour
 // is pinned here rather than by asserting YAML text: a mismatch fails, an exact
 // match passes, and an unreadable attestation warns instead of blocking a

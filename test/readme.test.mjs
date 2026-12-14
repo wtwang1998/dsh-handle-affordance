@@ -125,3 +125,22 @@ test('changelog: every version section carries no hard wraps', () => {
     }
   }
 });
+
+// A release note answers "what is different for me, and do I need to act?".
+// Diagnosis, verification logs and release-pipeline internals belong in
+// docs/TROUBLESHOOTING.md, the Discussion, or the PR — not here. Both rules are
+// content-agnostic: a length budget and a short list of process headings.
+test('changelog: version sections stay release-note sized and skip process headings', () => {
+  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const sections = changelog.split(/^(?=## )/m).filter((part) => part.startsWith('## '));
+  assert.ok(sections.length > 0, 'CHANGELOG.md has version sections');
+  const processHeading = /^#{3,}\s*(验证|发布链路|上游|Prior Art|Verification)\s*$/m;
+  for (const section of sections) {
+    const title = section.split('\n', 1)[0].trim();
+    assert.ok(
+      section.length <= 1200,
+      `${title} is ${section.length} characters; keep a release note under 1200`,
+    );
+    assert.ok(!processHeading.test(section), `${title} carries a process heading; move it to the guide or the Discussion`);
+  }
+});

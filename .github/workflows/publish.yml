@@ -14,6 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history and tags: the release body ends with a compare link to
+          # the previous tag, which `git describe` can only find with tags
+          # fetched.
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Exact patch; setup-node verifies the official sha256 from
@@ -42,6 +47,12 @@ jobs:
           if ! grep -q '[^[:space:]]' release-notes.md; then
             echo "::error::CHANGELOG.md has no section for version $version"
             exit 1
+          fi
+          # The previous tag turns the "what changed" question into one link.
+          previous="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          if [ -n "$previous" ]; then
+            printf '\n**完整变更**：[`%s...%s`](https://github.com/%s/compare/%s...%s)\n' \
+              "$previous" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME" >> release-notes.md
           fi
           cat release-notes.md
       - name: Test
