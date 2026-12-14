@@ -44,6 +44,7 @@ jobs:
       - name: Test
         run: |
           node --check client.js
+          node --check scripts/verify-published-commit.mjs
           node --test test/proximity.test.mjs test/contract.test.mjs test/proximity-dom.test.mjs test/readme.test.mjs test/manifest.test.mjs
       - name: Check whether this version is already on npm
         id: npmcheck
@@ -54,6 +55,13 @@ jobs:
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
+      # A skip is only safe when the published version came from THIS commit:
+      # a tag pointing elsewhere would silently attach release notes to code that
+      # never shipped. An unreadable attestation warns instead of failing, so a
+      # legitimate re-run of the same tag still completes.
+      - name: Verify an existing version came from this commit
+        if: steps.npmcheck.outputs.exists == 'true'
+        run: node scripts/verify-published-commit.mjs
       - name: Publish to npm (Trusted Publishing)
         if: steps.npmcheck.outputs.exists != 'true'
         env:

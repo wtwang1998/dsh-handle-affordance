@@ -95,3 +95,63 @@ test('publish workflow: stable-tag OIDC publish, guarded and test-first', () => 
   assert.ok(testIdx > 0 && pubIdx > testIdx, 'tests run before publish');
   assert.ok(wf.includes('gh release create'), 'github release step present');
 });
+
+// Guard (2): a tag that points at a commit other than the one a version was
+// published from must fail loudly. Without this, "version already on npm" is a
+// silent skip, and the workflow happy-paths into attaching release notes to the
+// wrong commit — the near-miss this repository hit once already.
+test('publish workflow: an already-published version must match this commit', () => {
+  const wf = readFileSync(
+    join(import.meta.dirname, '..', '.github', 'workflows', 'publish.yml'),
+    'utf8',
+  );
+  assert.ok(
+    wf.includes('scripts/verify-published-commit.mjs'),
+    'the source check must run the verifier script',
+  );
+  assert.match(
+    wf,
+    /if:\s*steps\.npmcheck\.outputs\.exists\s*==\s*'true'/,
+    'the source check only applies when the version already exists',
+  );
+  const checkIdx = wf.indexOf('scripts/verify-published-commit.mjs');
+  const pubIdx = wf.indexOf('npm publish --provenance --access public');
+  const releaseIdx = wf.indexOf('gh release create');
+  assert.ok(checkIdx < pubIdx, 'the source check runs before publishing');
+  assert.ok(checkIdx < releaseIdx, 'the source check runs before the release step');
+});
+
+// The verifier is a pure decision over published provenance, so its behaviour
+// is pinned here rather than by asserting YAML text: a mismatch fails, an exact
+// match passes, and an unreadable attestation warns instead of blocking a
+// legitimate re-run.
+import { commitFromAttestation, decideSourceCheck } from '../scripts/verify-published-commit.mjs';
+
+const attestation = (commit) => {
+  const statement = { predicate: { buildDefinition: { resolvedDependencies: [{ digest: { gitCommit: commit } }] } } };
+  return { attestations: [{ bundle: { dsseEnvelope: { payload: Buffer.from(JSON.stringify(statement)).toString('base64') } } }] };
+};
+
+test('commitFromAttestation reads the git commit out of an npm attestation bundle', () => {
+  assert.equal(commitFromAttestation(attestation('a'.repeat(40))), 'a'.repeat(40));
+  assert.equal(commitFromAttestation({ dsseEnvelope: attestation('b'.repeat(40)).attestations[0].bundle.dsseEnvelope }), 'b'.repeat(40));
+});
+
+test('commitFromAttestation returns undefined instead of throwing on unusable input', () => {
+  assert.equal(commitFromAttestation(undefined), undefined);
+  assert.equal(commitFromAttestation({}), undefined);
+  assert.equal(commitFromAttestation({ attestations: [{ bundle: { dsseEnvelope: { payload: 'not-base64-json' } } }] }), undefined);
+});
+
+test('decideSourceCheck: a version published from another commit fails the run', () => {
+  const verdict = decideSourceCheck({ published: 'c'.repeat(40), current: 'd'.repeat(40), version: '1.0.2' });
+  assert.equal(verdict.ok, false);
+  assert.match(verdict.message, /1\.0\.2/);
+});
+
+test('decideSourceCheck: the same commit passes and an unknown commit only warns', () => {
+  assert.equal(decideSourceCheck({ published: 'e'.repeat(40), current: 'e'.repeat(40), version: '1.0.2' }).ok, true);
+  const unknown = decideSourceCheck({ published: undefined, current: 'f'.repeat(40), version: '1.0.2' });
+  assert.equal(unknown.ok, true, 'an unreadable attestation must not block a legitimate re-run');
+  assert.equal(unknown.warning, true);
+});
